@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>جوا قلبي 🫀❤️</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+
+        body { 
+            margin: 0; padding: 0;
+            background-color: #000;
+            color: #fff; 
+            font-family: 'Cairo', sans-serif; 
+            height: 100vh; 
+            overflow: hidden; /* تثبيت الشاشة تماماً ومنع الحركة يمين وشمال */
+            position: fixed;
+            width: 100%;
+            display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+            touch-action: none; /* منع أي تحريك للشاشة بالموبايل */
+        }
+
+        /* صورة القلب خلفية الشاشة */
+        #heart-bg {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: url('heart.jpg') no-repeat center center;
+            background-size: cover;
+            opacity: 0.85;
+            z-index: 1;
+        }
+
+        /* وردة صغيرة في أعلى الشمال */
+        .decor-rose-tl {
+            position: absolute;
+            top: 15px; left: 15px;
+            width: 45px; height: 45px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50 10 C60 30, 80 40, 90 50 C80 60, 60 70, 50 90 C40 70, 20 60, 10 50 C20 40, 40 30, 50 10 Z" fill="%23ff4081"/><circle cx="50" cy="50" r="18" fill="%23ffeb3b"/></svg>') no-repeat center/contain;
+            z-index: 4;
+            pointer-events: none;
+        }
+
+        /* وردة صغيرة في أسفل اليمين */
+        .decor-rose-br {
+            position: absolute;
+            bottom: 15px; right: 15px;
+            width: 45px; height: 45px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50 10 C60 30, 80 40, 90 50 C80 60, 60 70, 50 90 C40 70, 20 60, 10 50 C20 40, 40 30, 50 10 Z" fill="%23ff4081"/><circle cx="50" cy="50" r="18" fill="%23ffeb3b"/></svg>') no-repeat center/contain;
+            z-index: 4;
+            pointer-events: none;
+        }
+
+        #page-container {
+            position: relative; width: 100%; height: 100%;
+            display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+            z-index: 2;
+            padding: 20px 0;
+            box-sizing: border-box;
+        }
+
+        .top-section {
+            display: flex; flex-direction: column; align-items: center;
+            width: 100%;
+        }
+
+        /* 1. السحابة فوق خالص */
+        .cloud-bubble {
+            background: rgba(255, 255, 255, 0.95); color: #000;
+            padding: 8px 20px; border-radius: 40px; font-weight: bold;
+            font-size: 1rem; box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            margin-bottom: 5px;
+        }
+
+        /* 2. السهم نازل ع القلب */
+        .arrow-down {
+            font-size: 1.8rem; color: #ffeb3b;
+            animation: bounceArrow 1.5s infinite alternate;
+            margin-bottom: 5px;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.8);
+        }
+        @keyframes bounceArrow { 0% { transform: translateY(0); } 100% { transform: translateY(5px); } }
+
+        /* الحاوية اللي جامعة القلب ومربع الرسالة المنبثق منه في المنتصف */
+        .center-wrapper {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 3. القلب التفاعلي في النص */
+        .interactive-heart {
+            width: 220px; height: 260px;
+            cursor: pointer;
+            z-index: 3;
+            background: transparent;
+            outline: none; -webkit-tap-highlight-color: transparent;
+        }
+
+        .heart-beat-anim { animation: beat 0.5s ease-in-out; }
+        @keyframes beat { 0% { transform: scale(1); } 30% { transform: scale(1.15); } 100% { transform: scale(1); } }
+
+        /* نافذة منبثقة تطلع مباشرة من القلب */
+        #message-modal {
+            display: none;
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 50%, #ffc3a0 100%);
+            padding: 20px 25px; border-radius: 20px; border: 3px solid #fff;
+            text-align: center; z-index: 10;
+            width: 240px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+            animation: popUp 0.3s ease-in-out;
+        }
+        @keyframes popUp { 
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; } 
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } 
+        }
+
+        #modal-text {
+            font-size: 1.4rem; font-weight: bold; color: #fff;
+            margin-bottom: 15px;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.4);
+        }
+
+        /* ورود جوه المربع من الشمال فوق واليمين تحت */
+        .modal-rose-tl {
+            position: absolute; top: -8px; left: -8px; width: 28px; height: 28px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="%23fff"/><circle cx="50" cy="50" r="20" fill="%23e91e63"/></svg>') no-repeat center/contain;
+        }
+        .modal-rose-br {
+            position: absolute; bottom: -8px; right: -8px; width: 28px; height: 28px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="%23fff"/><circle cx="50" cy="50" r="20" fill="%23e91e63"/></svg>') no-repeat center/contain;
+        }
+
+        #close-modal-btn {
+            background: #fff; color: #ff4081;
+            border: none; padding: 6px 20px; border-radius: 20px;
+            font-weight: bold; font-size: 1.2rem; cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+        }
+
+        /* 4. العداد أسفل الصفحة والزرار الجديد */
+        .bottom-section {
+            display: flex; flex-direction: column; align-items: center;
+            width: 100%;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        #counter-box {
+            background: #ffeb3b; color: #000;
+            padding: 5px 18px; border-radius: 15px;
+            font-weight: bold; font-size: 1rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+
+        /* الزرار الأصفر الجديد تحت العداد */
+        #sorry-btn {
+            background-color: #ffeb3b;
+            color: #000;
+            text-decoration: none;
+            padding: 8px 22px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            transition: 0.2s;
+        }
+        #sorry-btn:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="heart-bg" onclick="openHeartMessage()"></div>
+
+    <!-- ورود صغيرة في أركان الشاشة (فوق شمال وتحت يمين) -->
+    <div class="decor-rose-tl"></div>
+    <div class="decor-rose-br"></div>
+
+    <div id="page-container">
+        <div class="top-section">
+            <div class="cloud-bubble">عايزه تعرفي ايه جوا قلبي؟ 👀</div>
+            <div class="arrow-down">⬇️</div>
+        </div>
+        
+        <!-- القلب ومربع الرسالة المنبثق منه في نفس الحاوية بالمنتصف -->
+        <div class="center-wrapper">
+            <div class="interactive-heart" id="interactiveHeart" onclick="openHeartMessage()"></div>
+            
+            <!-- نافذة الرسالة المنبثقة من القلب -->
+            <div id="message-modal">
+                <div class="modal-rose-tl"></div>
+                <div class="modal-rose-br"></div>
+                <div id="modal-text"></div>
+                <button id="close-modal-btn" onclick="handleButtonClick()">بحبك ❤️</button>
+            </div>
+        </div>
+        
+        <div class="bottom-section">
+            <div id="counter-box">1/7</div>
+            <!-- الزرار الأصفر الجديد -->
+            <a href="sorry.html" id="sorry-btn">كفايا لعب لحد كدا 😂❣️</a>
+        </div>
+    </div>
+
+    <script>
+        const messages = [
+            "🌸 ضحكتك 🌸", "🌹 عيونك 🌹", "🌺 صوتك 🌺", "🌻 حنيتك 🌻", "🌷 غيرتك 🌷", "💐 حنانك 💐", "🌼 طيبتك 🌼"
+        ];
+        let currentIndex = 0;
+        let isModalOpen = false;
+
+        function openHeartMessage() {
+            if (isModalOpen) return;
+
+            const heartBg = document.getElementById('heart-bg');
+            const intHeart = document.getElementById('interactiveHeart');
+            const modal = document.getElementById('message-modal');
+            const textDiv = document.getElementById('modal-text');
+            const counterDiv = document.getElementById('counter-box');
+            const actionBtn = document.getElementById('close-modal-btn');
+
+            intHeart.classList.remove('heart-beat-anim');
+            heartBg.classList.remove('heart-beat-anim');
+            void intHeart.offsetWidth; 
+            intHeart.classList.add('heart-beat-anim');
+            heartBg.classList.add('heart-beat-anim');
+
+            textDiv.innerText = messages[currentIndex];
+            counterDiv.innerText = (currentIndex + 1) + "/7";
+
+            // لو دي الرسالة الأخيرة (رقم 7)، خلي الزرار إيموجي إعادة فقط
+            if (currentIndex === messages.length - 1) {
+                actionBtn.innerHTML = "🔄";
+            } else {
+                actionBtn.innerHTML = "بحبك ❤️";
+            }
+
+            modal.style.display = 'block';
+            isModalOpen = true;
+        }
+
+        function handleButtonClick() {
+            const modal = document.getElementById('message-modal');
+            modal.style.display = 'none';
+            isModalOpen = false;
+
+            // لو كنا في الرسالة الأخيرة وعملنا إعادة، نرجع للبداية
+            if (currentIndex === messages.length - 1) {
+                currentIndex = 0;
+            } else {
+                currentIndex++;
+            }
+        }
+    </script>
+
+</body>
+</html>

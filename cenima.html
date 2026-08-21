@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>سينما ذكرياتنا 🎬🍿</title>
+<!-- استيراد خط بناتي رومانسي وناعم من Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500&family=Tajawal:wght@500;700&display=swap" rel="stylesheet">
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+        width: 100vw; height: 100vh; overflow: hidden;
+        background: #000 url('cap.png') no-repeat center center;
+        background-size: cover;
+        display: flex; justify-content: center; align-items: center;
+    }
+    
+    /* شاشة العرض (سودة بالكامل) */
+    .cinema-screen {
+        position: absolute; top: 17%; left: 0%; width: 100%; height: 31%;
+        background: #000; overflow: hidden; z-index: 1;
+        display: flex; justify-content: center; align-items: center; cursor: pointer;
+    }
+    
+    .cinema-screen img {
+        width: 100%; height: 100%; object-fit: contain;
+        position: absolute; top: 0; left: 0; opacity: 0;
+        transition: opacity 0.5s ease-in-out;
+    }
+    .cinema-screen img.active { opacity: 1; }
+
+    /* شاشة الفاصل (عداد الـ 5 ثواني) */
+    #intermission-screen {
+        position: absolute; top: 17%; left: 0%; width: 100%; height: 31%;
+        background: #000; z-index: 8; display: none;
+        flex-direction: column; justify-content: center; align-items: center;
+        color: white; font-family: 'Tajawal', sans-serif; text-align: center;
+    }
+    #intermission-screen h1 { font-size: 20px; margin-bottom: 8px; color: #ffcc00; }
+    #intermission-screen .timer { font-size: 26px; font-weight: bold; color: #fff; }
+
+    /* شاشة الرسالة النهائية */
+    #end-message-screen {
+        position: absolute; top: 17%; left: 0%; width: 100%; height: 31%;
+        background: #000; z-index: 9; display: none;
+        flex-direction: column; justify-content: center; align-items: center;
+        color: white; font-family: 'Tajawal', sans-serif; text-align: center; padding: 10px;
+    }
+    #end-message-screen p {
+        font-size: 11px; line-height: 1.4; color: #ffcc00; max-width: 92%; margin-bottom: 6px;
+    }
+    
+    /* حاوية الأزرار في النهاية */
+    .buttons-container {
+        display: flex; gap: 8px; align-items: center; margin-top: 4px;
+    }
+
+    /* سهم الإعادة الدائري وزر يلا نكمل */
+    .action-btn {
+        background: none; border: 1px solid rgba(255,255,255,0.3); color: white; 
+        font-size: 11.5px; cursor: pointer; font-family: 'Tajawal', sans-serif;
+        padding: 4px 10px; border-radius: 20px; transition: 0.3s;
+    }
+    .action-btn:hover { background: rgba(255,255,255,0.15); }
+    
+    /* تمييز زر يلا نكمل بلون بناتي هادي */
+    .next-step-btn {
+        background: linear-gradient(135deg, #ff758c, #ff7eb3);
+        border: none;
+        font-weight: bold;
+    }
+
+    /* أنيميشن حركة ونبض لكلمة our little moment */
+    @keyframes textPulse {
+        0%, 100% { transform: scale(1); text-shadow: 0 0 10px rgba(255,105,180,0.5); }
+        50% { transform: scale(1.08); text-shadow: 0 0 20px rgba(255,105,180,0.9); }
+    }
+
+    /* سحابة العنوان (تظهر بعد الضغط وبخط بناتي وأنيق) */
+    .title-bubble {
+        position: absolute; top: 2%; width: 65%; padding: 6px;
+        background: linear-gradient(135deg, #ff758c, #ff7eb3); border-radius: 15px; text-align: center;
+        font-family: 'Reem Kufi', sans-serif; font-size: 15px; font-weight: bold; color: #fff;
+        z-index: 10; box-shadow: 0 3px 10px rgba(255,105,180,0.4);
+        display: none;
+        animation: textPulse 2s infinite ease-in-out;
+    }
+
+    /* سحابة التفكير الصغيرة (تظهر في البداية) */
+    .thought-bubble {
+        position: absolute; top: 2%; width: 45%; padding: 6px;
+        background: white; border-radius: 12px; text-align: center;
+        font-family: 'Tajawal', sans-serif; font-size: 13px; font-weight: bold; color: #000;
+        z-index: 10; box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    }
+    .thought-bubble .arrow {
+        color: blue; font-size: 16px; display: block; line-height: 1;
+    }
+
+    /* أيقونة التشغيل */
+    #play-overlay {
+        position: absolute; top: 17%; left: 0%; width: 100%; height: 31%;
+        background: rgba(0,0,0,0.2); z-index: 5;
+        display: flex; justify-content: center; align-items: center;
+        color: white; font-size: 60px; cursor: pointer;
+    }
+    .play-circle {
+        border: 3px solid white; border-radius: 50%;
+        width: 70px; height: 70px; display: flex;
+        justify-content: center; align-items: center; padding-right: 5px;
+    }
+
+    /* أنيميشن الفشار المتحرك */
+    @keyframes bouncePopcorn {
+        0%, 100% { transform: translateY(0) rotate(0deg); }
+        50% { transform: translateY(-10px) rotate(5deg); }
+    }
+    .popcorn-left, .popcorn-right {
+        position: absolute; bottom: 10px; font-size: 35px; z-index: 4;
+        animation: bouncePopcorn 2s infinite ease-in-out;
+    }
+    .popcorn-left { left: 20px; }
+    .popcorn-right { right: 20px; animation-delay: 1s; }
+</style>
+</head>
+<body>
+
+    <div class="popcorn-left">🍿</div>
+    <div class="popcorn-right">🍿</div>
+
+    <!-- سحابة العنوان البناتي المتحركة (تظهر بعد الضغط) -->
+    <div class="title-bubble">our little moment ✨💖</div>
+
+    <!-- سحابة التفكير الصغيرة (تظهر أول ما تفتح الصفحة) -->
+    <div class="thought-bubble" id="click-bubble">
+        اضغطي هنا
+        <span class="arrow">↓</span>
+    </div>
+
+    <div id="play-overlay">
+        <div class="play-circle">▶</div>
+    </div>
+
+    <!-- شاشة الفاصل (فاصل ونعود + العداد) -->
+    <div id="intermission-screen">
+        <h1>فاصل ونعود 🍿🎬</h1>
+        <div class="timer" id="countdown">5</div>
+    </div>
+
+    <!-- شاشة الرسالة والأزرار النهائية -->
+    <div id="end-message-screen">
+        <p>مش عارف انتي حاليا مبسوطه ولاا نص نص ولا كدا بس عايز اقولك ان انتي م ساعه م دخلتي حياتي ونا حسبتك اول واحده دخلت حياتك ولغيت كل حاجه كانت قبلك لان انا ملقتش نفسي غير معاكي ومعرفتش معني الحب دا غير معاكي وكل يوم معاكي بيبقي احسن يوم ف حياتي وبتوحشيني كل ث وكل دقيقه بجد ومش بزهق منك ابدا بجد ولا بمل مهما حصل م بينا مشاكل او خناق وبحبك اكتر م اي حاجه واي حد يحبيبي 🫂</p>
+        
+        <div class="buttons-container">
+            <button class="action-btn" onclick="restartShow()">🔄 إعادة العرض</button>
+            <button class="action-btn next-step-btn" onclick="nextStep()">يلا نكمل 💕</button>
+        </div>
+    </div>
+
+    <div class="cinema-screen" id="slideshow">
+        <script>
+            for(let i=1; i<=45; i++) {
+                document.write(`<img src="${i}.jpg" class="${i===1 ? 'active' : ''}" alt="${i}">`);
+            }
+        </script>
+    </div>
+
+    <audio id="bg-music" src="watch.mp3" loop></audio>
+
+<script>
+    let currentIndex = 0;
+    const slides = document.querySelectorAll('.cinema-screen img');
+    const music = document.getElementById('bg-music');
+    const overlay = document.getElementById('play-overlay');
+    const bubble = document.getElementById('click-bubble');
+    const titleBubble = document.querySelector('.title-bubble');
+    const intermission = document.getElementById('intermission-screen');
+    const countdownEl = document.getElementById('countdown');
+    const endScreen = document.getElementById('end-message-screen');
+    let slideInterval;
+
+    music.volume = 0.3;
+
+    function startShow() {
+        overlay.style.display = 'none'; 
+        bubble.style.display = 'none';  
+        titleBubble.style.display = 'block'; 
+        intermission.style.display = 'none';
+        endScreen.style.display = 'none';
+        music.play(); 
+        
+        currentIndex = 0;
+        slides.forEach(img => img.classList.remove('active'));
+        slides[0].classList.add('active');
+
+        slideInterval = setInterval(() => {
+            slides[currentIndex].classList.remove('active');
+            currentIndex++;
+
+            if (currentIndex < slides.length) {
+                slides[currentIndex].classList.add('active');
+            } else {
+                clearInterval(slideInterval);
+                titleBubble.style.display = 'none'; 
+                
+                intermission.style.display = 'flex';
+                let timeLeft = 5;
+                countdownEl.textContent = timeLeft;
+
+                let timerInterval = setInterval(() => {
+                    timeLeft--;
+                    countdownEl.textContent = timeLeft;
+                    
+                    if (timeLeft <= 0) {
+                        clearInterval(timerInterval);
+                        intermission.style.display = 'none';
+                        endScreen.style.display = 'flex';
+                    }
+                }, 1000);
+            }
+        }, 2000);
+    }
+
+    overlay.addEventListener('click', startShow);
+
+    function restartShow() {
+        music.currentTime = 0;
+        bubble.style.display = 'block'; 
+        titleBubble.style.display = 'none';
+        startShow();
+    }
+
+    // الانتقال تلقائياً لصفحة quiz.html عند الضغط على زر يلا نكمل
+    function nextStep() {
+        window.location.href = 'quiz.html';
+    }
+</script>
+
+</body>
+</html>

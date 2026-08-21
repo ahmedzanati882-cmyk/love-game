@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ختامها مسك ❤️</title>
+    <style>
+        body {
+            margin: 0;
+            background-color: #b30000;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-family: 'Cairo', sans-serif;
+            position: relative;
+            padding-bottom: 50px;
+        }
+
+        /* المربع اللي فوق خالص */
+        .top-box {
+            margin-top: 15px;
+            background: #fff;
+            color: #b30000;
+            padding: 8px 18px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 10;
+            text-align: center;
+            max-width: 85%;
+        }
+
+        /* مربع الأغنية الأبيض */
+        .cassette-box {
+            background: #fff;
+            padding: 15px 25px;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            cursor: pointer;
+            z-index: 10;
+            border: none;
+            margin-top: 10px;
+            transition: transform 0.2s;
+        }
+
+        .cassette-box:active { transform: scale(0.95); }
+
+        /* الدائرة السودة */
+        .vinyl-circle {
+            width: 45px;
+            height: 45px;
+            background-color: #111;
+            border-radius: 50%;
+            border: 3px solid #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 5px;
+            position: relative;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .vinyl-circle::after {
+            content: '';
+            width: 12px;
+            height: 12px;
+            background-color: #fff;
+            border-radius: 50%;
+            position: absolute;
+        }
+
+        .rotating {
+            animation: spinVinyl 2s linear infinite;
+        }
+
+        @keyframes spinVinyl {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .click-text {
+            color: #b30000;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        /* المربع الثالث (مسدج النهاية) */
+        .final-msg-box {
+            background: #fff;
+            color: #b30000;
+            padding: 10px 20px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 10;
+            text-align: center;
+            margin-top: 35px;
+            max-width: 85%;
+        }
+
+        /* السهم الملولو الكبير والمتحرك */
+        .curly-arrow {
+            font-size: 2.2rem;
+            color: #fff;
+            margin-top: 15px;
+            animation: bounceCurly 1.5s infinite;
+            z-index: 10;
+            text-shadow: 0 3px 6px rgba(0,0,0,0.3);
+        }
+
+        @keyframes bounceCurly {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0) rotate(0deg); }
+            40% { transform: translateY(8px) rotate(5deg); }
+            60% { transform: translateY(4px) rotate(-5deg); }
+        }
+
+        /* الجواب الكبير */
+        .big-envelope {
+            width: 85vw;
+            max-width: 320px;
+            height: 190px;
+            background-color: #fdfbf7;
+            border: 2px solid #d4c5b9;
+            border-radius: 12px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            margin-top: 30px;
+            z-index: 10;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .big-envelope:active {
+            transform: scale(0.97);
+        }
+
+        /* غطاء الجواب الكبير من فوق */
+        .big-envelope::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 42.5vw solid transparent;
+            border-right: 42.5vw solid transparent;
+            border-top: 100px solid #eae2d0;
+        }
+
+        /* ختم شمعي كبير في نص الجواب */
+        .big-wax-seal {
+            width: 45px;
+            height: 45px;
+            background-color: #990000;
+            border-radius: 50%;
+            position: absolute;
+            z-index: 12;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: #fff;
+            border: 2px dashed #ffcccc;
+        }
+
+        /* نافذة الرسالة والورقة اللي بتطلع */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .modal-content {
+            background: #fffdf9;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: right;
+            max-width: 450px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            color: #b30000;
+            font-size: 0.95rem;
+            font-weight: bold;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+            line-height: 2;
+            position: relative;
+            border: 2px solid #e6dcc8;
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            0% { transform: translateY(50px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+
+        .close-btn {
+            display: block;
+            margin: 20px auto 0 auto;
+            background: #b30000;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+        }
+
+        .close-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* تأثير الورد والإيموجي */
+        .floating-emoji {
+            position: absolute;
+            bottom: -50px;
+            font-size: 1.5rem;
+            animation: floatUp 4s linear infinite;
+            z-index: 1;
+            opacity: 0.8;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.8); opacity: 0; }
+            20% { opacity: 1; }
+            100% { transform: translateY(-110vh) scale(1.3); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="love-song" src="emd.mp3" loop></audio>
+
+    <!-- المربع الأول: جملة الأغنية -->
+    <div class="top-box">
+        الاغنيه دي بتوصف اللي ف قلبي ليكي وكل كلمه فيها ليكي💕🫵
+    </div>
+
+    <!-- المربع التاني: الكاسيت -->
+    <button class="cassette-box" onclick="playSongAndAnimate()">
+        <div id="vinyl" class="vinyl-circle"></div>
+        <div class="click-text" id="click-text">اضغطي هنا 🎧</div>
+    </button>
+
+    <!-- المربع الثالث: مسدج النهاية -->
+    <div class="final-msg-box">
+        حبيت انهيها بمسدج صغيره تليق بيكي يعيوني💕🥹
+    </div>
+
+    <!-- السهم الملولو الكبير -->
+    <div class="curly-arrow">➰</div>
+
+    <!-- الجواب الكبير -->
+    <div class="big-envelope" onclick="openLetter()">
+        <div class="big-wax-seal">💌</div>
+    </div>
+
+    <!-- محتوى رسالة الجواب -->
+    <div id="letterModal" class="modal">
+        <div class="modal-content">
+            <div id="typewriter-text"></div>
+            <button class="close-btn" onclick="exitWebsite()">تعالي قوليلي رايك يلااا😂💗</button>
+        </div>
+    </div>
+
+    <script>
+        function playSongAndAnimate() {
+            const song = document.getElementById('love-song');
+            const vinyl = document.getElementById('vinyl');
+            const clickText = document.getElementById('click-text');
+
+            if (song.paused) {
+                song.play();
+                vinyl.classList.add('rotating');
+                clickText.innerHTML = "بحبك موت🥹🫵";
+            } else {
+                song.pause();
+                vinyl.classList.remove('rotating');
+                clickText.innerHTML = "اضغطي هنا 🎧";
+            }
+        }
+
+        const messageText = `حبيت انهي الويب سايت دا بكلمتين ليكي انتي كدا... عايز اقولك اني بجد بحبك فوق م تتتخيليى فوق م تتصوري ممكن تشوفيه حب عادي لكن بجد حبك جوايا بيزيد كل يوم عن يوم وعمري م هبطل احبك ولا حبي ليكي هيقف وبيزيد كل دقيقه وكل ثانيه وببقي دايما مبسوط ونا معاااكي نفسي علاقتنا دي تكمل للاخر لحد م نوصل اننا نبقي ف بيت واحد وولادنا جمبنا كدا ونحكيلهم كل حاجه ف حكايتنا ويعرفو ان اي علاقه حب ممكن تكمل عااادي لو الاتنين اللي فيها قد كلامهم ونبقي نوريلهم الويب سايت دا ويقراوه ويعرفو ان باباهم كان بيحب مامتهم جامد اوي عايز اقولك اني مليش غيرك ومش عايز غيرك م الدنيا دي كلها بجد حقك عليا من اي حاجه حصلتلك قبل كدا وطول م احنا مع بعض وسوا وماسكين ايدنا ف ايد بعض هنحقق كل حاجه احنا بنحلم بيها وعايزين نوصلها ومش هنشمت حد فينا وكل حاجه قعدنا وقولنا نفسنا نعملها هنحققها ونوصلها ونربي ولادنا زي م احنا عايزين ونوصل لكل حاجه نفسنا فيها سواء بعد سنه بعد عشره المهم ان احنا سوا ومع بعض ولما ببقي معاكي مش ببقي عايز حاجه تانيه ولا مستني حاجه تانيه بجد بحبك اوي اوي ومش عايزك تزعلي مني ف اي حاجه حصلت م بيناا وعايز اطمنك واقولك اني جمبك ومعاكي ومش هبعد عنك ابدا ولا هسيبك لدماغك ابدا وجمبك ومعااكي ع طول وطول عمري يعمري💕💕💕💕💕💕🫂🫂🫂🫂🥹🥹🥹🥹`;
+
+        let typingInterval;
+
+        function openLetter() {
+            const modal = document.getElementById('letterModal');
+            const textContainer = document.getElementById('typewriter-text');
+            modal.style.display = 'flex';
+            textContainer.innerHTML = ""; 
+            
+            let i = 0;
+            clearInterval(typingInterval);
+            
+            typingInterval = setInterval(() => {
+                if (i < messageText.length) {
+                    textContainer.innerHTML += messageText.charAt(i);
+                    i++;
+                    modal.querySelector('.modal-content').scrollTop = modal.querySelector('.modal-content').scrollHeight;
+                } else {
+                    clearInterval(typingInterval);
+                }
+            }, 75); 
+        }
+
+        function exitWebsite() {
+            clearInterval(typingInterval);
+            // تحويل الشاشة بالكامل لشاشة حمرا بالرسالة المطلوبة
+            document.body.innerHTML = `
+                <div style="background-color:#b30000; height:100vh; width:100vw; display:flex; flex-direction:column; justify-content:center; align-items:center; color:#fff; font-family:'Cairo',sans-serif; text-align:center; padding:20px; box-sizing:border-box; animation: fadeIn 0.5s ease;">
+                    <h1 style="font-size: 2rem; font-weight: bold; line-height: 1.8; text-shadow: 0 4px 10px rgba(0,0,0,0.3);">
+                        مستنيكي يكوكو يلا بسرعه بسرعه😂💗🥹
+                    </h1>
+                </div>
+            `;
+        }
+
+        const emojis = ['🌹', '❤️', '✨', '💐', '💖', '🌸', '💌'];
+        function createFloatingEmoji() {
+            const emoji = document.createElement('div');
+            emoji.classList.add('floating-emoji');
+            emoji.innerHTML = emojis[Math.floor(Math.random() * emojis.length)];
+            emoji.style.left = Math.random() * 90 + 5 + 'vw';
+            emoji.style.animationDuration = (Math.random() * 2 + 3) + 's';
+            document.body.appendChild(emoji);
+            setTimeout(() => { emoji.remove(); }, 5000);
+        }
+        setInterval(createFloatingEmoji, 300);
+    </script>
+</body>
+</html>

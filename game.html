@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>ليلة تحت النجوم 🌙❤️</title>
+    <style>
+        body { margin: 0; background: #000; color: white; font-family: 'Cairo', sans-serif; height: 100vh; overflow: hidden; }
+        #sky { position: relative; width: 100%; height: 100%; background: url('demo.jpg') no-repeat center center/cover; }
+
+        /* زرار الإعادة فوق في الزاوية أو المنتصف */
+        #top-controls {
+            position: absolute; top: 15px; width: 100%; text-align: center; z-index: 50;
+            display: flex; flex-direction: column; align-items: center; gap: 8px;
+        }
+
+        /* شريط عداد النجوم في الأعلى */
+        #stars-counter {
+            font-size: 1.3rem; letter-spacing: 3px;
+            text-shadow: 0 0 10px #ffeb3b;
+        }
+
+        /* زرار إعادة النجوم لوحده */
+        .restart-btn {
+            cursor: pointer; background: rgba(0, 0, 0, 0.6); padding: 5px 15px; border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.2); backdrop-filter: blur(5px); font-size: 1.2rem;
+            display: inline-flex; align-items: center; justify-content: center;
+            transition: transform 0.5s ease;
+        }
+        .restart-btn:hover { transform: rotate(-180deg); }
+
+        /* مربع "اللي بعدو 😂" تحت خالص */
+        #next-page-box {
+            position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+            background: #ffeb3b; color: #000; font-weight: bold; font-size: 1rem;
+            padding: 10px 25px; border-radius: 20px; box-shadow: 0 0 15px rgba(255,235,59,0.6);
+            cursor: pointer; z-index: 50; text-decoration: none; font-family: 'Cairo', sans-serif;
+            transition: transform 0.2s;
+        }
+        #next-page-box:hover { transform: translateX(-50%) scale(1.05); }
+
+        /* الـ 7 نجوم أصغر حجماً ومتناسقة مع السماء */
+        .interactive-star { 
+            position: absolute; width: 3px; height: 3px; background: #fff; border-radius: 50%; 
+            box-shadow: 0 0 6px #fff, 0 0 12px #ffeb3b; cursor: pointer;
+            animation: twinkle 1.5s infinite alternate;
+        }
+        @keyframes twinkle { 
+            0% { opacity: 0.4; transform: scale(1); } 
+            100% { opacity: 1; transform: scale(1.5); } 
+        }
+        .opened-star { background: #ffd700 !important; opacity: 0.3 !important; animation: none !important; pointer-events: none; }
+
+        /* نافذة الذكريات في نص الشاشة */
+        #modal { 
+            display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); 
+            width: 80%; max-width: 350px; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(10px);
+            padding: 25px; border-radius: 20px; text-align: center; z-index: 100; border: 1px solid rgba(255,255,255,0.2); 
+            box-shadow: 0 0 20px rgba(0,0,0,0.8);
+        }
+        #modal h2 { color: #ffeb3b; margin-top: 0; font-size: 1.2rem; }
+        #modal p { font-size: 0.95rem; line-height: 1.6; }
+        .close-btn { background: #e91e63; color: white; border: none; padding: 8px 20px; border-radius: 15px; cursor: pointer; margin-top: 15px; font-family: 'Cairo', sans-serif; }
+
+        /* مربع الإرشادات تحت خالص بجوار اللي بعدو أو مكانه */
+        #hint-box { 
+            position: absolute; bottom: 80px; left: 50%; transform: translateX(-50%); 
+            background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(5px); padding: 8px 18px; 
+            border-radius: 15px; border: 1px solid rgba(255,255,255,0.1); font-size: 0.9rem; color: #ffeb3b; z-index: 50; 
+        }
+
+        /* حاوية الجواب مع أنيميشن الصعود من التحت */
+        #envelope-container { 
+            display: none; position: absolute; top: 50%; left: 50%; 
+            transform: translate(-50%, 150%) scale(0.2); 
+            z-index: 200; cursor: pointer; 
+            transition: transform 1.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        /* تصميم الجواب البينك مع الوردة */
+        .envelope { 
+            width: 180px; height: 120px; background: #ffb6c1; border-radius: 10px; 
+            position: relative; box-shadow: 0 0 25px rgba(255, 182, 193, 0.6); 
+            display: flex; align-items: center; justify-content: center;
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+        }
+        .envelope.flip { transform: rotateY(180deg); }
+
+        .envelope-front, .envelope-back {
+            position: absolute; width: 100%; height: 100%; backface-visibility: hidden;
+            display: flex; align-items: center; justify-content: center; border-radius: 10px;
+        }
+        
+        .envelope-front { background: #ffb6c1; flex-direction: column; }
+        .envelope-front::before { 
+            content: ""; position: absolute; top: 0; left: 0; 
+            border-left: 90px solid transparent; border-right: 90px solid transparent; border-top: 65px solid #ff91a4; 
+        }
+        .rose { font-size: 2.2rem; z-index: 2; margin-top: 10px; text-shadow: 0 0 5px rgba(0,0,0,0.2); }
+
+        .envelope-back { 
+            background: #ff91a4; transform: rotateY(180deg); 
+            color: #fff; font-size: 0.95rem; font-weight: bold; text-align: center; padding: 10px;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        /* رسالة الجواب النهائية من وسط النجوم */
+        #final-message { 
+            display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0); 
+            width: 85%; max-width: 400px; background: rgba(10, 10, 25, 0.95); backdrop-filter: blur(15px);
+            padding: 30px; border-radius: 20px; text-align: center; z-index: 300; border: 2px solid #ff4081;
+            box-shadow: 0 0 30px rgba(255,64,129,0.5);
+            transition: transform 0.5s ease;
+        }
+        #final-message h3 { color: #ff4081; font-size: 1.3rem; line-height: 1.8; margin: 0; }
+    </style>
+</head>
+<body>
+
+<div id="sky">
+    <!-- عنصر الصوت -->
+    <audio id="bg-music" src="song6.mp3" preload="auto" loop></audio>
+
+    <!-- أداة التحكم العلوية (العداد + زر الإعادة لوحده) -->
+    <div id="top-controls">
+        <div id="stars-counter">☆☆☆☆☆☆☆</div>
+        <div class="restart-btn" onclick="resetStars()" title="إعادة النجوم">🔄</div>
+    </div>
+
+    <!-- مربع الإرشادات تحت خالص فوق زرار اللي بعدو -->
+    <div id="hint-box">حاولي تضغطي علي النجوم المختلفة 😉</div>
+
+    <!-- زرار "اللي بعدو 😂" بينقل لـ hassan.html -->
+    <a href="hassan.html" id="next-page-box">اللي بعدو 😂</a>
+
+    <!-- نافذة عرض الذكريات -->
+    <div id="modal">
+        <h2 id="m-title"></h2>
+        <p id="m-body"></p>
+        <button class="close-btn" onclick="closeModal()">إغلاق</button>
+    </div>
+
+    <!-- الجواب النهائي (البينك وعليه ورده) -->
+    <div id="envelope-container" onclick="openEnvelope()">
+        <div class="envelope" id="envelopeElement">
+            <div class="envelope-front">
+                <div class="rose">🌹</div>
+            </div>
+            <div class="envelope-back">
+                المستلم /<br>روح قلبي جوجو ❤️
+            </div>
+        </div>
+    </div>
+
+    <!-- رسالة الجواب النهائية -->
+    <div id="final-message">
+        <h3>من وسط كل النجوم دي..<br>أنتي النجمة الوحيدة ف قلبي 🥹❤️</h3>
+        <button class="close-btn" style="margin-top: 20px;" onclick="document.getElementById('final-message').style.display='none'">بحبك ❤️</button>
+    </div>
+</div>
+
+<script>
+    const memories = [
+        {title: "أول مره اتقابلنا...❣️", body: "أول مرة شوفتك سبت الدنيا كلها وركزت معاكي ومع ملامحك ومن أول يوم ارتاحتلك كأني عارفك من وقت كتير وحسيت ان فعلا هي دي اللي تنفع شريكه لكل حاجه😂❣️"},
+        {title: "أول مره اتكلمنا شات...🥰", body: "أول مره اتكلمنا شات فيها ...كنت ع طبيعتي وكنت مرتاااح ف الكلام ومش محتاج امثل اي حاجه مش موجوده فيا وكنت بقعد ف الشات بالساعات عيوني بتطلع فراشات😂🫵"},
+        {title: "أول مكالمه كانت بينا...😂❣️", body: "كنت مبسوط موت بجد مش عارف ايه الفكره يعني بس اول مره سمعت صوتك فيهااا حبيته بجد لانه كان صوت حنين ودافي كدا ودخل قلبي ع طول😂❣️"},
+        {title: "أول مره سمعت ضحكتك...✨", body: "اول مره سمعت ضحكتك كان شكلها تحفه اوي وكانت كيوته كدا وحبيتها اوي بجد وبحب ضحكتك وصوتك وملامحك وكل حاجه فيكي بجد."},
+        {title: "لما كنت متضايق...❣️🥹", body: "لما جه عليا كذا يوم ونا مش احسن حاجه ولقيتك واقفه جمبي ومعايا وحسيت ان فعلاا دي انسانه يعتمد عليها واللي تنفع لمشوار العمر كله❣️🥹"},
+        {title: "مكالماتنا بليل...🌙", body: "اكترر وقت بستناه وبستني كل يوم يعدي عشان نيجي بليل ونقعد نتكلم فون بالساعات وانتي بتنامي طبعا بس هعديها هعديها😂❣️"},
+        {title: "هزارنا وضحكنا...✨", body: "بحب هزارنا وضحكنا اوي وبالذات لما بنرخم ع بعض ولا بنتكلم ف حاجه وبنضحك كل اللحظات دي كلها ف قلبي وف عقلي دايما وبحبها اوي بجد❣️🥹🫵"}
+    ];
+
+    let openedCount = 0;
+    let currentActiveStar = null;
+    const sky = document.getElementById('sky');
+    const music = document.getElementById('bg-music');
+    
+    // ضبط الصوت على 30%
+    music.volume = 0.3;
+    let isMusicPlaying = false;
+
+    function playMusic() {
+        if (!isMusicPlaying) {
+            music.play().then(() => {
+                isMusicPlaying = true;
+            }).catch(error => {
+                console.log("انتظار تفاعل المستخدم لتشغيل الصوت");
+            });
+        }
+    }
+
+    // تشغيل الصوت عند النقر بأي مكان بالشاشة
+    document.body.addEventListener('click', () => {
+        playMusic();
+    });
+
+    const positions = [
+        {left: '28%', top: '22%'},
+        {left: '65%', top: '18%'},
+        {left: '50%', top: '32%'},
+        {left: '82%', top: '42%'},
+        {left: '18%', top: '38%'},
+        {left: '75%', top: '25%'},
+        {left: '38%', top: '15%'}
+    ];
+
+    let starElements = [];
+
+    memories.forEach((mem, index) => {
+        let s = document.createElement('div');
+        s.className = 'interactive-star';
+        s.style.left = positions[index].left;
+        s.style.top = positions[index].top;
+        
+        s.onclick = (e) => {
+            e.stopPropagation();
+            playMusic();
+            
+            if(!s.classList.contains('opened-star')) {
+                currentActiveStar = s;
+                document.getElementById('m-title').innerText = mem.title;
+                document.getElementById('m-body').innerText = mem.body;
+                document.getElementById('modal').style.display = 'block';
+            }
+        };
+        sky.appendChild(s);
+        starElements.push(s);
+    });
+
+    function closeModal() {
+        document.getElementById('modal').style.display = 'none';
+        if (currentActiveStar && !currentActiveStar.classList.contains('opened-star')) {
+            currentActiveStar.classList.add('opened-star');
+            openedCount++;
+
+            document.getElementById('stars-counter').innerText = "⭐️".repeat(openedCount) + "☆".repeat(7 - openedCount);
+
+            if (openedCount === 7) {
+                document.getElementById('hint-box').style.display = 'none';
+                
+                const envContainer = document.getElementById('envelope-container');
+                envContainer.style.display = 'block';
+                setTimeout(() => {
+                    envContainer.style.transform = "translate(-50%, -50%) scale(1)";
+                }, 100);
+            }
+        }
+    }
+
+    function openEnvelope() {
+        playMusic();
+        const env = document.getElementById('envelopeElement');
+        env.classList.add('flip');
+
+        setTimeout(() => {
+            document.getElementById('envelope-container').style.display = 'none';
+            const finalMsg = document.getElementById('final-message');
+            finalMsg.style.display = 'block';
+            setTimeout(() => {
+                finalMsg.style.transform = "translate(-50%, -50%) scale(1)";
+            }, 50);
+        }, 1200);
+    }
+
+    // دالة إعادة النجوم من الأول في أي وقت
+    function resetStars() {
+        openedCount = 0;
+        document.getElementById('stars-counter').innerText = "☆☆☆☆☆☆☆";
+        document.getElementById('hint-box').style.display = 'block';
+        document.getElementById('final-message').style.display = 'none';
+        document.getElementById('envelope-container').style.display = 'none';
+        document.getElementById('envelopeElement').classList.remove('flip');
+        document.getElementById('envelope-container').style.transform = "translate(-50%, 150%) scale(0.2)";
+
+        starElements.forEach(s => {
+            s.classList.remove('opened-star');
+        });
+    }
+</script>
+</body>
+</html>

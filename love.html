@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Surprise to Gogty ✨</title>
+
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body { 
+    background: #dcd0ff; 
+    min-height:100vh; 
+    display:flex; 
+    flex-direction:column; 
+    align-items:center; 
+    font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
+    overflow-x: hidden; 
+    padding-bottom: 40px; 
+}
+
+@keyframes gentlePulse { 0% { transform: scale(1); } 50% { transform: scale(1.03); } 100% { transform: scale(1); } }
+.always-animate { animation: gentlePulse 3s ease-in-out infinite; }
+
+/* أنيميشن دوران الأسطوانة */
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+/* عناصر الأشكال الرومانسية المتطايرة */
+.floating-item { 
+    position: fixed; 
+    bottom: -60px; 
+    pointer-events: none; 
+    z-index: 1; 
+    animation: floatUp linear forwards; 
+}
+
+@keyframes floatUp { 
+    0% { transform: translateY(0) rotate(0deg); opacity: 0; } 
+    20% { opacity: 0.9; } 
+    80% { opacity: 0.9; }
+    100% { transform: translateY(-115vh) rotate(360deg); opacity: 0; } 
+}
+
+.names-header { margin-top: 20px; }
+
+.music-player-box { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(8px); padding: 12px 20px; border-radius: 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 20px 0; box-shadow: 0 4px 15px rgba(0,0,0,0.1); position: relative; z-index: 5; cursor: pointer; }
+
+.disc-player { width: 45px; height: 45px; border-radius: 50%; background: radial-gradient(circle, #444 20%, #111 60%, #000 100%); border: 1px solid #222; position: relative; z-index: 2; transition: 0.3s; }
+.disc-player::after { content: ''; position: absolute; width: 8px; height: 8px; background: #dcd0ff; border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+
+.click-hint { color: #000; font-size: 13px; font-weight: 900; }
+
+.card-container { position:relative; width:90%; max-width:350px; height:600px; border-radius:24px; overflow:hidden; box-shadow:0 10px 30px rgba(0,0,0,.2); z-index: 5; }
+.card-container img { width:100%; height:100%; object-fit:cover; display:block; }
+.overlay { position:absolute; inset:0; background:rgba(0,0,0,.3); display:flex; flex-direction:column; align-items:center; padding-top:40px; }
+.love-badge { background:rgba(255,255,255,.3); padding:8px 25px; border-radius:20px; font-weight:bold; color:#fff; }
+.sub-text { color:#fff; font-size:14px; font-weight:700; margin-top:10px; text-shadow:0 1px 3px rgba(0,0,0,.5); text-align:center; }
+
+.message-container { background: white; padding: 20px; border-radius: 20px; text-align: center; width: 90%; max-width: 400px; margin: 20px auto; box-shadow: 0 4px 10px rgba(0,0,0,0.1); z-index: 5; }
+.romantic-text { color: #373347; font-weight: bold; margin-bottom: 15px; line-height: 1.5; }
+.date-badge { background: #2a2738; color: white; padding: 8px 20px; border-radius: 50px; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; border: 1px solid rgba(255, 105, 180, 0.3); }
+
+.timer-box { margin-top: 25px; background: #373347; padding: 20px; border-radius: 24px; width: 90%; max-width: 350px; text-align: center; color: #fff; box-shadow: 0 8px 20px rgba(0,0,0,0.2); z-index: 5; direction: ltr; }
+.timer-header { font-weight: 700; margin-bottom: 15px; font-size: 14px; }
+.timer-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.time-unit { background: rgba(255,255,255,0.1); padding: 10px 5px; border-radius: 12px; }
+.time-val { display: block; font-size: 18px; font-weight: bold; }
+.time-label { font-size: 10px; opacity: 0.8; }
+
+.pass-container { background: white; padding: 30px; border-radius: 25px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 80%; max-width: 280px; text-align: center; margin-top: 30px; z-index: 5; }
+.pass-label { font-weight: 800; font-size: 14px; color: #373347; margin-bottom: 15px; display: block; }
+.pass-input { width: 70%; padding: 10px; border-radius: 12px; border: 2px solid #dcd0ff; font-size: 16px; text-align: center; outline: none; }
+#secretMessage { display: none; margin-top: 20px; font-size: 16px; color: #4a3b75; background: #f0ecff; padding: 20px; border-radius: 20px; font-weight: 700; line-height: 1.6; }
+
+.cards-wrapper { display:flex; justify-content:center; width:100%; margin-top:50px; padding-bottom:20px; z-index: 5; }
+.grid { display:grid; grid-template-columns:repeat(2,1fr); gap:15px; width:90%; max-width:500px; }
+.card { width:100%; height:180px; perspective:1000px; cursor:pointer; }
+.card-inner { position:relative; width:100%; height:100%; text-align:center; transition:transform .6s; transform-style:preserve-3d; }
+.card.flipped .card-inner { transform:rotateY(180deg); }
+.front, .back { position:absolute; width:100%; height:100%; backface-visibility:hidden; border-radius:20px; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:12px; box-sizing:border-box; background:#4c2f7a; border:1px solid #7b5cb8; color:#fff; box-shadow:0 8px 20px rgba(76,47,122,.25); }
+.back { transform:rotateY(180deg); font-size:15px; font-weight:bold; line-height:1.7; text-align:center; }
+.number { font-size:32px; font-weight:bold; margin-bottom:8px; }
+.heart { font-size:24px; }
+
+.envelope { width:90%; max-width:420px; height:90px; margin:30px auto; background:#111; border-radius:25px; position:relative; cursor:pointer; display:flex; justify-content:center; align-items:center; overflow:hidden; box-shadow:0 0 25px rgba(0,0,0,.5); border:1px solid rgba(255,255,255,.08); z-index: 5; }
+.envelope::before { content:""; position:absolute; top:0; left:0; width:100%; height:100%; background:#1b1b1b; clip-path:polygon(0 0,100% 0,50% 65%); transform-origin:top; transition:.8s; }
+.envelope.open::before { transform:rotateX(180deg); }
+.envelope-text { width:100%; text-align:center; display:flex; justify-content:center; align-items:center; gap:8px; color:white; font-size:22px; font-weight:bold; position:relative; z-index:2; }
+
+.popup { position:fixed; inset:0; background:rgba(0,0,0,.85); display:flex; justify-content:center; align-items:center; opacity:0; visibility:hidden; transition:.4s; z-index:99999; }
+.popup.show { opacity:1; visibility:visible; }
+.message-box { width:90%; max-width:500px; background:#181c2d; border-radius:30px; overflow:hidden; border:2px solid rgba(255,255,255,.08); transform:scale(.4); transition:.5s; }
+.popup.show .message-box { transform:scale(1); }
+.top { background:#4c2f7a; padding:25px; text-align:center; }
+.icon { width:85px; height:85px; border-radius:50%; background:#28194a; margin:auto; display:flex; justify-content:center; align-items:center; font-size:42px; }
+.content { padding:30px 25px; text-align:center; }
+.content h2 { color:#fff; margin-bottom:25px; font-size:34px; }
+.content p { color:#ffd7ef; font-size:18px; line-height:1.8; text-shadow:0 0 10px rgba(255,192,203,.25); }
+.close-btn { margin-top:25px; border:none; background:#2b3046; color:white; padding:14px 40px; border-radius:15px; font-size:18px; cursor:pointer; }
+
+.start-box { background: #FFD700; padding: 20px; border-radius: 20px; text-align: center; color: #000000; font-size: 18px; font-weight: bold; margin: 30px auto; width: 80%; max-width: 400px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); display: block; text-decoration: none; z-index: 5; }
+</style>
+</head>
+
+<body>
+
+<audio id="myAudio" src="song.mp3"></audio>
+
+<div class="names-header always-animate" style="background:#fff; padding:10px 25px; border-radius:20px; font-weight:bold; z-index:5;">Surprise to Gogty ✨</div>
+
+<div class="music-player-box always-animate" id="musicBox">
+    <div class="disc-player" id="discUI"></div>
+    <div class="click-hint">اضغطي هنا ❣️</div>
+</div>
+
+<div class="card-container">
+    <!-- تم تعديل اسم الصورة هنا لتصبح love.png -->
+    <img src="love.png" alt="Love">
+    <div class="overlay">
+        <div class="love-badge always-animate">بحبك ❣️🤷🏻‍♂️✨</div>
+        <p class="sub-text always-animate">✨Ahmed to Gehad & Gehad to Ahmed✨</p>
+    </div>
+</div>
+
+<div class="message-container">
+    <div class="romantic-text">
+        يوم م عرفنااا بعض كان بدايه كل حاجه جميله وحلوه ف حياتي ❤️
+    </div>
+    <div class="date-badge">
+        <span>📅</span>
+        <span>2026/07/03</span>
+    </div>
+</div>
+
+<div class="timer-box always-animate">
+    <div class="timer-header">هيفضل شغال دايما طول م احنا مع بعض ❣️⏰</div>
+    <div class="timer-grid">
+        <div class="time-unit"><span id="years" class="time-val">0</span><span class="time-label">سنة</span></div>
+        <div class="time-unit"><span id="months" class="time-val">0</span><span class="time-label">شهر</span></div>
+        <div class="time-unit"><span id="days" class="time-val">0</span><span class="time-label">يوم</span></div>
+        <div class="time-unit"><span id="hours" class="time-val">0</span><span class="time-label">ساعة</span></div>
+    </div>
+    <div class="timer-grid" style="margin-top: 8px;">
+        <div class="time-unit" style="grid-column: span 2;"><span id="minutes" class="time-val">0</span><span class="time-label">دقيقة</span></div>
+        <div class="time-unit" style="grid-column: span 2;"><span id="seconds" class="time-val">0</span><span class="time-label">ثانية</span></div>
+    </div>
+</div>
+
+<div class="pass-container">
+    <span class="pass-label" id="passLabel">اكتبي الباسورد يجوجو 🤷🏻‍♂️</span>
+    <input type="text" id="passInput" class="pass-input" oninput="checkPass()">
+    <div id="secretMessage">
+        انا بحبك اوي اوي ومعرفش الحب دا كله حصل امتا او ازاي بس كل اللي عايز اقولهولك اني مبسوط ونا معاكي وبكون اسعد حد ف الدنيا بجد ربنا يخليكي ليا😍🫂
+    </div>
+</div>
+
+<div class="cards-wrapper">
+    <div class="grid">
+        <div class="card" onclick="this.classList.toggle('flipped')">
+            <div class="card-inner">
+                <div class="front"><div class="number">1</div><div class="heart">❤️</div></div>
+                <div class="back">عمري ما حبيت ولا هحب ولا عايز احب حد غيرك يا روح قلبي🤷🏻‍♂️💋</div>
+            </div>
+        </div>
+        <div class="card" onclick="this.classList.toggle('flipped')">
+            <div class="card-inner">
+                <div class="front"><div class="number">2</div><div class="heart">❤️</div></div>
+                <div class="back">عايزك دايما جمبي ومعايا ونكمل طريقنا كلو للاخر🥹</div>
+            </div>
+        </div>
+        <div class="card" onclick="this.classList.toggle('flipped')">
+            <div class="card-inner">
+                <div class="front"><div class="number">3</div><div class="heart">❤️</div></div>
+                <div class="back">انا هكون اد وعدي ليكي ومعاكي دايما ف المرة والحلوة بجد🥹</div>
+            </div>
+        </div>
+        <div class="card" onclick="this.classList.toggle('flipped')">
+            <div class="card-inner">
+                <div class="front"><div class="number">4</div><div class="heart">❤️</div></div>
+                <div class="back">عقبال سنين كتير وانتي معايا وجمبي يا روح قلبي❣️</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="envelope" id="envelope" onclick="openLetter()">
+    <span class="envelope-text">دوسي هنا 😂🤷🏻‍♂️❤️ 🔒</span>
+</div>
+
+<div class="popup" id="popup">
+    <div class="message-box">
+        <div class="top"><div class="icon">💌</div></div>
+        <div class="content">
+            <h2>Gehad💋</h2>
+            <p>
+                معرفش اقول ايه او ارتب كلامي وحاسس اني متلغبط ...بس عايز اقولك انك اجمل وانضف حاجه حصلتلي ف الدنيا دي كلها وعايز طريقنا يكمل للاخر لان انا اول مره احب حد كدا واخاف ع حد كدا ف ربنا وعايز نفضل دايما جمب بعض وماسكين ايدنا ف ايد بعض ومحدش يبعد عن التاني وانك احن وارق حاجه حصلت ف حياتي بجد💗💗💗💗🫂
+            </p>
+            <button class="close-btn" onclick="closeLetter()">إغلاق</button>
+        </div>
+    </div>
+</div>
+
+<a href="gallery.html" class="start-box">يلا نكمل يروحي 🥹❣️</a>
+
+<script>
+    const items = ['❤️', '💖', '🌹', '💕', '✨', '🌸', '💘', '💋', '💍', '🌺', '💌'];
+    
+    function createItem() {
+        let span = document.createElement('div');
+        span.className = 'floating-item';
+        
+        const randomItem = items[Math.floor(Math.random() * items.length)];
+        span.innerHTML = randomItem;
+        
+        span.style.left = (Math.random() * 95) + '%';
+        
+        const size = Math.floor(Math.random() * 20) + 16;
+        span.style.fontSize = size + 'px';
+        
+        const duration = (5 + Math.random() * 6); 
+        span.style.animationDuration = duration + 's';
+        
+        document.body.appendChild(span);
+        
+        setTimeout(() => { span.remove(); }, duration * 1000);
+    }
+
+    setInterval(createItem, 300);
+
+    const musicBox = document.getElementById('musicBox');
+    const audio = document.getElementById('myAudio');
+    const discUI = document.getElementById('discUI');
+
+    musicBox.addEventListener('click', function() {
+        if (audio.paused) {
+            audio.play();
+            discUI.style.animation = "spin 3s linear infinite";
+        } else {
+            audio.pause();
+            discUI.style.animation = "none";
+        }
+    });
+
+    function updateCounter() {
+        const startDate = new Date("2026-07-03T00:00:00");
+        const now = new Date();
+        let diff = now - startDate;
+        let totalSeconds = Math.floor(diff / 1000);
+        
+        if (totalSeconds < 0) totalSeconds = 0;
+
+        let years = Math.floor(totalSeconds / (3600 * 24 * 365));
+        totalSeconds %= (3600 * 24 * 365);
+        let months = Math.floor(totalSeconds / (3600 * 24 * 30));
+        totalSeconds %= (3600 * 24 * 30);
+        let days = Math.floor(totalSeconds / (3600 * 24));
+        totalSeconds %= (3600 * 24);
+        let hours = Math.floor(totalSeconds / 3600);
+        totalSeconds %= 3600;
+        let minutes = Math.floor(totalSeconds / 60);
+        let seconds = totalSeconds % 60;
+        
+        document.getElementById("years").innerText = years;
+        document.getElementById("months").innerText = months;
+        document.getElementById("days").innerText = days;
+        document.getElementById("hours").innerText = hours;
+        document.getElementById("minutes").innerText = minutes;
+        document.getElementById("seconds").innerText = seconds;
+    }
+    setInterval(updateCounter, 1000);
+    updateCounter();
+
+    function checkPass() {
+        const pass = document.getElementById("passInput").value;
+        const correctPass = "3/7/2026";
+        
+        if (pass === correctPass) {
+            document.getElementById("secretMessage").style.display = "block";
+            document.getElementById("passInput").style.display = "none";
+            document.getElementById("passLabel").style.display = "none";
+        }
+    }
+
+    function openLetter(){
+        document.getElementById("envelope").classList.add("open");
+        setTimeout(function(){
+            document.getElementById("popup").classList.add("show");
+        },600);
+    }
+
+    function closeLetter(){
+        document.getElementById("popup").classList.remove("show");
+    }
+</script>
+
+</body>
+</html>
