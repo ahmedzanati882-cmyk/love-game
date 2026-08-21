@@ -9,8 +9,11 @@
 
         /* زرار الإعادة فوق في الزاوية أو المنتصف */
         #top-controls {
-            position: absolute; top: 15px; width: 100%; text-align: center; z-index: 50;
-            display: flex; flex-direction: column; align-items: center; gap: 8px;
+            position: absolute; top: 12px; left: 0; width: 100%; z-index: 50;
+            display: flex; flex-direction: column; align-items: center; gap: 7px;
+        }
+        #top-buttons {
+            display: flex; align-items: center; justify-content: center; gap: 8px;
         }
 
         /* شريط عداد النجوم في الأعلى */
@@ -22,54 +25,46 @@
         /* زرار إعادة النجوم لوحده */
         .restart-btn {
             cursor: pointer; background: rgba(0, 0, 0, 0.6); padding: 5px 15px; border-radius: 20px;
-            border: 1px solid rgba(255,255,255,0.2); backdrop-filter: blur(5px); font-size: 1.2rem;
+            border: 1px solid rgba(255,255,255,0.2); backdrop-filter: blur(5px); font-size: 1.15rem;
+            width: 42px; height: 36px; padding: 0;
             display: inline-flex; align-items: center; justify-content: center;
             transition: transform 0.5s ease;
         }
         .restart-btn:hover { transform: rotate(-180deg); }
 
-        /* مربع "اللي بعدو 😂" تحت خالص */
+        /* زر "اللي بعدو 😂" فوق بجوار زر الإعادة */
         #next-page-box {
-            position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
-            background: #ffeb3b; color: #000; font-weight: bold; font-size: 1rem;
-            padding: 10px 25px; border-radius: 20px; box-shadow: 0 0 15px rgba(255,235,59,0.6);
+            position: static;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: #ffeb3b; color: #000; font-weight: bold; font-size: 0.95rem;
+            padding: 7px 16px; min-height: 34px; box-sizing: border-box;
+            border-radius: 18px; box-shadow: 0 0 12px rgba(255,235,59,0.55);
             cursor: pointer; z-index: 50; text-decoration: none; font-family: 'Cairo', sans-serif;
             transition: transform 0.2s;
         }
-        #next-page-box:hover { transform: translateX(-50%) scale(1.05); }
+        #next-page-box:hover { transform: scale(1.05); }
 
         /* الـ 7 نجوم أصغر حجماً ومتناسقة مع السماء */
-        .interactive-star {
-            position: absolute;
-            width: 12px; height: 12px;
-            background: #fff;
-            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 92%, 50% 71%, 21% 92%, 32% 57%, 2% 35%, 39% 35%);
-            filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px #ffeb3b);
-            cursor: pointer;
-            animation: twinkle 1.2s ease-in-out infinite alternate;
-            transform: translate(-50%, -50%);
+        .interactive-star { 
+            position: absolute; width: 3px; height: 3px; background: #fff; border-radius: 50%; 
+            box-shadow: 0 0 6px #fff, 0 0 12px #ffeb3b; cursor: pointer;
+            animation: twinkle 1.5s infinite alternate;
         }
-        @keyframes twinkle {
-            0% { opacity: 0.55; transform: translate(-50%, -50%) scale(0.85); }
-            100% { opacity: 1; transform: translate(-50%, -50%) scale(1.25); }
+        @keyframes twinkle { 
+            0% { opacity: 0.4; transform: scale(1); } 
+            100% { opacity: 1; transform: scale(1.5); } 
         }
-        .opened-star {
-            background: #ffd700 !important;
-            filter: drop-shadow(0 0 2px #ffd700) !important;
-            opacity: 0.25 !important;
-            animation: none !important;
-            pointer-events: none;
-        }
+        .opened-star { background: #ffd700 !important; opacity: 0.3 !important; animation: none !important; pointer-events: none; }
 
         /* نافذة الذكريات في نص الشاشة */
         #modal { 
             display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); 
-            width: 80%; max-width: 350px; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(10px);
-            padding: 25px; border-radius: 20px; text-align: center; z-index: 100; border: 1px solid rgba(255,255,255,0.2); 
+            width: 84%; max-width: 430px; background: rgba(0, 0, 0, 0.88); backdrop-filter: blur(10px);
+            padding: 32px 26px; border-radius: 20px; text-align: center; z-index: 100; border: 1px solid rgba(255,255,255,0.2); 
             box-shadow: 0 0 20px rgba(0,0,0,0.8);
         }
-        #modal h2 { color: #ffeb3b; margin-top: 0; font-size: 1.2rem; }
-        #modal p { font-size: 0.95rem; line-height: 1.6; }
+        #modal h2 { color: #ffeb3b; margin-top: 0; font-size: 1.55rem; line-height: 1.7; }
+        #modal p { font-size: 1.18rem; line-height: 2; margin: 14px 0 0; }
         .close-btn { background: #e91e63; color: white; border: none; padding: 8px 20px; border-radius: 15px; cursor: pointer; margin-top: 15px; font-family: 'Cairo', sans-serif; }
 
         /* مربع الإرشادات تحت خالص بجوار اللي بعدو أو مكانه */
@@ -118,12 +113,13 @@
         /* رسالة الجواب النهائية من وسط النجوم */
         #final-message { 
             display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0); 
-            width: 85%; max-width: 400px; background: rgba(10, 10, 25, 0.95); backdrop-filter: blur(15px);
-            padding: 30px; border-radius: 20px; text-align: center; z-index: 300; border: 2px solid #ff4081;
+            width: 88%; max-width: 460px; box-sizing: border-box;
+            background: rgba(10, 10, 25, 0.95); backdrop-filter: blur(15px);
+            padding: 38px 28px; border-radius: 20px; text-align: center; z-index: 300; border: 2px solid #ff4081;
             box-shadow: 0 0 30px rgba(255,64,129,0.5);
             transition: transform 0.5s ease;
         }
-        #final-message h3 { color: #ff4081; font-size: 1.3rem; line-height: 1.8; margin: 0; }
+        #final-message h3 { color: #ff4081; font-size: 1.65rem; line-height: 2; margin: 0; }
     </style>
 </head>
 <body>
@@ -135,14 +131,14 @@
     <!-- أداة التحكم العلوية (العداد + زر الإعادة لوحده) -->
     <div id="top-controls">
         <div id="stars-counter">☆☆☆☆☆☆☆</div>
-        <div class="restart-btn" onclick="resetStars()" title="إعادة النجوم">🔄</div>
+        <div id="top-buttons">
+            <a href="hassan.html" id="next-page-box">اللي بعدو 😂</a>
+            <div class="restart-btn" onclick="resetStars()" title="إعادة النجوم">🔄</div>
+        </div>
     </div>
 
-    <!-- مربع الإرشادات تحت خالص فوق زرار اللي بعدو -->
+    <!-- مربع الإرشادات -->
     <div id="hint-box">حاولي تضغطي علي النجوم المختلفة 😉</div>
-
-    <!-- زرار "اللي بعدو 😂" بينقل لـ hassan.html -->
-    <a href="hassan.html" id="next-page-box">اللي بعدو 😂</a>
 
     <!-- نافذة عرض الذكريات -->
     <div id="modal">
